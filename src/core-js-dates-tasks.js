@@ -61,8 +61,11 @@ function getDayName(date) {
  * Date('2024-02-13T00:00:00Z') => Date('2024-02-16T00:00:00Z')
  * Date('2024-02-16T00:00:00Z') => Date('2024-02-23T00:00:00Z')
  */
-function getNextFriday(/* date */) {
-  throw new Error('Not implemented');
+function getNextFriday(date) {
+  const result = new Date(date);
+  const diff = (5 - result.getDay() + 7) % 7 || 7;
+  result.setDate(result.getDate() + diff);
+  return result;
 }
 
 /**
@@ -91,8 +94,10 @@ function getCountDaysInMonth(month, year) {
  * '2024-02-01T00:00:00.000Z', '2024-02-02T00:00:00.000Z'  => 2
  * '2024-02-01T00:00:00.000Z', '2024-02-12T00:00:00.000Z'  => 12
  */
-function getCountDaysOnPeriod(/* dateStart, dateEnd */) {
-  throw new Error('Not implemented');
+function getCountDaysOnPeriod(dateStart, dateEnd) {
+  return (
+    (Date.parse(dateEnd) - Date.parse(dateStart)) / (24 * 60 * 60 * 1000) + 1
+  );
 }
 
 /**
@@ -112,8 +117,8 @@ function getCountDaysOnPeriod(/* dateStart, dateEnd */) {
  * '2024-02-02', { start: '2024-02-02', end: '2024-03-02' } => true
  * '2024-02-10', { start: '2024-02-02', end: '2024-03-02' } => true
  */
-function isDateInPeriod(/* date, period */) {
-  throw new Error('Not implemented');
+function isDateInPeriod(date, period) {
+  return date >= period.start && date <= period.end;
 }
 
 /**
@@ -143,8 +148,16 @@ function formatDate(date) {
  * 12, 2023 => 10
  * 1, 2024 => 8
  */
-function getCountWeekendsInMonth(/* month, year */) {
-  throw new Error('Not implemented');
+function getCountWeekendsInMonth(month, year) {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let result = 0;
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dayOfWeek = new Date(year, month - 1, day).getDay();
+    if (dayOfWeek === 0 || dayOfWeek === 6) result += 1;
+  }
+
+  return result;
 }
 
 /**
@@ -160,8 +173,17 @@ function getCountWeekendsInMonth(/* month, year */) {
  * Date(2024, 0, 31) => 5
  * Date(2024, 1, 23) => 8
  */
-function getWeekNumberByDate(/* date */) {
-  throw new Error('Not implemented');
+function getWeekNumberByDate(date) {
+  const normalDate = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+  );
+  const dayNum = normalDate.getDay() || 7;
+
+  normalDate.setUTCDate(normalDate.getUTCDate() + 4 - dayNum);
+
+  const yearStart = new Date(Date.UTC(normalDate.getFullYear(), 0, 1));
+
+  return Math.ceil(((normalDate - yearStart) / (24 * 60 * 60 * 1000) + 1) / 7);
 }
 
 /**
@@ -175,8 +197,17 @@ function getWeekNumberByDate(/* date */) {
  * Date(2024, 0, 13) => Date(2024, 8, 13)
  * Date(2023, 1, 1) => Date(2023, 9, 13)
  */
-function getNextFridayThe13th(/* date */) {
-  throw new Error('Not implemented');
+function getNextFridayThe13th(date) {
+  const result = new Date(date);
+  result.setDate(13);
+  if (result <= date) {
+    result.setMonth(result.getMonth() + 1);
+  }
+
+  while (result.getDay() !== 5) {
+    result.setMonth(result.getMonth() + 1);
+  }
+  return result;
 }
 
 /**
@@ -190,8 +221,8 @@ function getNextFridayThe13th(/* date */) {
  * Date(2024, 5, 1) => 2
  * Date(2024, 10, 10) => 4
  */
-function getQuarter(/* date */) {
-  throw new Error('Not implemented');
+function getQuarter(date) {
+  return Math.floor(date.getMonth() / 3) + 1;
 }
 
 /**
@@ -229,9 +260,10 @@ function getWorkSchedule(/* period, countWorkDays, countOffDays */) {
  * Date(2020, 2, 1) => true
  */
 function isLeapYear(date) {
-  if (date.getFullYear() % 4 !== 0) return false;
-  if (date.getFullYear() % 100 !== 0) return true;
-  if (date.getFullYear() % 400 !== 0) return false;
+  const year = date.getFullYear();
+  if (year % 4 !== 0) return false;
+  if (year % 100 !== 0) return true;
+  if (year % 400 !== 0) return false;
   return true;
 }
 
